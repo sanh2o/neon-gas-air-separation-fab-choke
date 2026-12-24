@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { airM3PerLitre, shockPriceMultiplier, fabDeficitMonths } from '../web/js/model.js';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const data = JSON.parse(fs.readFileSync(path.join(root, 'web/data/study.json'), 'utf8'));
+
+test('5 atmospheric gases listed', () => assert.equal(data.gases.length, 5));
+test('neon at 65% recovery requires ~84.6 m3/L', () => assert.ok(Math.abs(airM3PerLitre(18.18, 0.65) - 84.63) < 0.5));
+test('xenon requires > 15,000 m3/L', () => assert.ok(airM3PerLitre(0.087, 0.72) > 15000));
+test('argon requires < 0.2 m3/L', () => assert.ok(airM3PerLitre(9340, 0.9) < 0.2));
+test('higher recovery lowers air volume inversely', () => assert.ok(Math.abs(airM3PerLitre(18.18, 0.8) / airM3PerLitre(18.18, 0.4) - 0.5) < 1e-9));
+test('zero recovery returns Infinity', () => assert.equal(airM3PerLitre(18.18, 0), Infinity));
+test('zero shock leaves price multiplier at 1', () => assert.equal(shockPriceMultiplier(0), 1));
+test('45% neon shock causes > 2x price spike', () => assert.ok(shockPriceMultiplier(0.45, 0.12, 0.3) > 2));
+test('higher recycling dampens price spike', () => assert.ok(shockPriceMultiplier(0.5, 0.12, 0.7) < shockPriceMultiplier(0.5, 0.12, 0.1)));
+test('fab buffer lasts longer with recycling', () => assert.ok(fabDeficitMonths(3, 0.45, 0.6) > fabDeficitMonths(3, 0.45, 0.1)));
+test('zero shock gives infinite buffer', () => assert.equal(fabDeficitMonths(3, 0, 0.3), Infinity));
+test('xenon strictly rarer than krypton', () => assert.ok(data.gases[4].ppm < data.gases[3].ppm));

@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Neon Gas Semiconductor Chokepoint</title>
+<meta name="description" content="How much air must you liquefy just to yield one litre of chip-grade neon gas?">
+<meta property="og:title" content="Neon Gas Semiconductor Chokepoint">
+<meta property="og:image" content="og-card.png">
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">Tier 3 Audit · #311 · Supply-chain ghosts & chokepoints · ChokepointAtlas · GLOBAL / EU / JP / US</div>
+  <h1>How much air must you liquefy just to yield one litre of chip-grade neon gas?</h1>
+  <p class="thesis" id="thesis">Computing baseline from open parameters...</p>
+</section>
+<div class="kpis" id="kpis"></div>
+<div class="card panel" style="margin:16px 0">
+  <h3>Cubic metres of air processed per litre of 99.999% neon</h3>
+  <div id="chart"></div>
+  <p class="small" style="margin:8px 0 0;color:var(--muted)" id="chart-note">At 18.18 ppm and 65% cryogenic capture, 1 L of pure neon requires ~84.6 m³ of air processed at −196 °C.</p>
+</div>
+<div class="card panel">
+  <div class="sec-h"><h3 style="margin:0">Rare industrial gases hiding inside fabs</h3><a class="small" href="calculator.html">Open interactive lab →</a></div>
+  <div class="tbl"><table id="tbl"></table></div>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { COL, fmt, svg, text, scale, nice, ticks, hover, clear, renderChrome } from './js/kit.js';
+import { airM3PerLitre, shockPriceMultiplier, fabDeficitMonths } from './js/model.js';
+renderChrome({ brandMain: "18 ppm in Air", brandSub: "DUV Lithography Gas Audit", repo: "https://github.com/sanh2o/neon-gas-air-separation-fab-choke", tabs: [['home','index.html',"Overview"],['calc','calculator.html',"Calculator"],['meth','methods.html',"Methods"]], active: 'home', footerHtml: '<span>Open-data &amp; first-principles audit</span><span>MIT License</span>' });
+const data = await (await fetch('./data/study.json')).json();
+const ne=airM3PerLitre(18.18,0.65), kr=airM3PerLitre(1.14,0.7), xe=airM3PerLitre(0.087,0.72), pm=shockPriceMultiplier(0.45,0.12,0.3);
+document.getElementById('thesis').innerHTML = `Deep-UV chip lasers run on air’s rarest crumbs: <strong>1 litre of pure neon</strong> requires liquefying <strong>${ne.toFixed(0)} m³ of air</strong> (and xenon takes <strong>${(xe/1000).toFixed(1)}k m³</strong>). When ~45% of global neon purification goes dark, inelastic demand sends spot prices up <strong>${pm.toFixed(1)}×</strong>.`;
+document.getElementById('kpis').innerHTML = `<div class="kpi"><b>${ne.toFixed(0)} m³</b><span>Air / 1 L neon</span></div><div class="kpi warn"><b>${kr.toFixed(0)} m³</b><span>Air / 1 L krypton</span></div><div class="kpi warn"><b>${(xe/1000).toFixed(1)}k m³</b><span>Air / 1 L xenon</span></div><div class="kpi warn"><b>${pm.toFixed(1)}×</b><span>Price spike (45% cut)</span></div>`;
+const rows=data.gases.filter(g=>g.eff>0).map(g=>({...g,m3:airM3PerLitre(g.ppm,g.eff)}));
+const W=680, H=200, sx=scale(0, Math.log10(xe)+0.6, 175, W-85);
+const g=svg('svg',{viewBox:`0 0 ${W} ${H}`,class:'chart'},document.getElementById('chart'));
+rows.forEach((r,i)=>{const y=18+i*42, lv=Math.max(0.05,Math.log10(r.m3+1));text(g,167,y+17,r.label,{'text-anchor':'end','font-size':11});const b=svg('rect',{x:175,y:y+2,width:sx(lv)-175,height:24,rx:3,fill:r.id==='ne'||r.id==='xe'?COL.terra:COL.teal},g);text(g,sx(lv)+6,y+18,`${r.m3<10?r.m3.toFixed(2):r.m3.toFixed(0)} m³/L (log)`,{class:'lbl'});hover(b,`<b>${r.label}</b><br>${r.ppm} ppm in air<br>${r.note}`);});
+document.getElementById('tbl').innerHTML = `<thead><tr><th>Gas</th><th class="num">Air ppm</th><th class="num">Capture %</th><th class="num">m³ air / L</th><th>Semiconductor role</th></tr></thead><tbody>`+data.gases.map(r=>`<tr><td>${r.label}</td><td class="num">${r.ppm}</td><td class="num">${r.eff?Math.round(r.eff*100)+'%':'well'}</td><td class="num">${r.eff?airM3PerLitre(r.ppm,r.eff).toFixed(1):'n/a'}</td><td>${r.note}</td></tr>`).join('')+`</tbody>`;
+</script>
+</body></html>

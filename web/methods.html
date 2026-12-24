@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Methods · Neon Gas Semiconductor Chokepoint</title>
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">Methodology &amp; Limits · #311</div>
+  <h1>How Neon Gas Semiconductor Chokepoint is computed</h1>
+  <p class="thesis">Combines atmospheric noble-gas mole fractions with cryogenic recovery efficiency and an inelastic supply-shock price response.</p>
+</section>
+<div class="card panel" style="margin-bottom:16px">
+  <h3>Core equations</h3>
+  <p style="font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;background:var(--bg2,#f4f1ea);padding:12px 14px;border-radius:6px;overflow-x:auto">V_air = 10⁻³ / (ppm · 10⁻⁶ · η) &nbsp;|&nbsp; Runway = Buffer / (Shock · (1 − Recycle))</p>
+</div>
+<div class="card panel" style="margin-bottom:16px">
+  <h3>Data &amp; parameter sources</h3>
+  <ul><li><strong>USITC / NOAA Standard Atmosphere:</strong> Dry air concentrations: Ar 9,340 ppm, Ne 18.18 ppm, He 5.24 ppm, Kr 1.14 ppm, Xe 0.087 ppm.</li></ul>
+</div>
+<div class="card panel">
+  <h3>What this calculation cannot say</h3>
+  <ul><li>Illustrates stylized elasticity rather than proprietary fab gas-contract hedging.</li>
+<li>New Chinese and Korean air-separation units added significant capacity after 2022.</li></ul>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { renderChrome } from './js/kit.js';
+renderChrome({ brandMain: "18 ppm in Air", brandSub: "DUV Lithography Gas Audit", repo: "https://github.com/sanh2o/neon-gas-air-separation-fab-choke", tabs: [['home','index.html',"Overview"],['calc','calculator.html',"Calculator"],['meth','methods.html',"Methods"]], active: 'meth', footerHtml: '<span>Open data &amp; first principles</span><span>MIT License</span>' });
+</script>
+</body></html>
